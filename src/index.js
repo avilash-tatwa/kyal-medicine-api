@@ -1,4 +1,5 @@
 ﻿import { routeTurnWithClef } from "./router/clefRouter.js";
+import { searchBatchOdiaMedicines } from "./search/odiaSearch.js";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -30,13 +31,12 @@ export default {
       return Response.json({ action, answers }, { headers: corsHeaders });
     }
 
-    // 2. Medicine Search Endpoint (placeholder until we plug in your Odia + batch search)
+    // 2. Pure-Odia Medicine Search Endpoint (single or batch)
     if (request.method === "POST" && url.pathname === "/") {
       const body = await request.json();
-      return Response.json(
-        { status: "ready", received_query: body.query || body.queries },
-        { headers: corsHeaders }
-      );
+      const input = body.queries || body.query || "";
+      const result = searchBatchOdiaMedicines(input);
+      return Response.json(result, { headers: corsHeaders });
     }
 
     return Response.json({ error: "Not found" }, { status: 404, headers: corsHeaders });
